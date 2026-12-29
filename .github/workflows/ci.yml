@@ -1,0 +1,19 @@
+name: OpenMoneybook CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Regression Suite (UTC, America/Los_Angeles, Asia/Kolkata)
+        run: |
+          TZ=UTC node tests/run_tests.js
+          TZ=America/Los_Angeles node tests/run_tests.js
+          TZ=Asia/Kolkata node tests/run_tests.js
+      - name: Shell Syntax Check
+        run: bash -n pin_sri.sh
+      - name: Backend JS Syntax Check
+        run: node -e "new (require('vm').Script)(require('fs').readFileSync('Code.gs','utf8'))"
